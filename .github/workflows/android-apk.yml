@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract Hisab source
+              - name: Debug extracted files
+        run: |
+          pwd
+          ls -la
+          find . -maxdepth 3 -name package.json
         run: unzip -q Hisab_Kotak_Source_GitHub_Build.zip -d .
 
       - uses: actions/setup-node@v4
