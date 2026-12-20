@@ -12,43 +12,47 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - name: Extract Hisab source
+        run: unzip -q Hisab_Kotak_Source_GitHub_Build.zip -d .
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Install dependencies
+        working-directory: hisab_inspect
         run: npm install --no-audit --no-fund
 
       - name: Build web app
+        working-directory: hisab_inspect
         run: npm run build
 
       - name: Generate Android project
+        working-directory: hisab_inspect
         run: npx cap add android
 
       - name: Install Kotak native bridge
+        working-directory: hisab_inspect
         run: node scripts/sync-android-kotak.mjs
 
-      - name: Sync Capacitor
+      - name: Sync Android
+        working-directory: hisab_inspect
         run: npx cap sync android
 
-      - name: Build debug APK
-        working-directory: android
+      - name: Build APK
+        working-directory: hisab_inspect/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: hisab-kotak-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: hisab_inspect/android/app/build/outputs/apk/debug/app-debug.apk
